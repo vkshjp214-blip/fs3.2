@@ -1,0 +1,114 @@
+import React, { useState } from "react";
+
+function LibraryApp() {
+  // Initial Book List
+  const [books, setBooks] = useState([
+    { id: 1, title: "The Alchemist", author: "Paulo Coelho" },
+    { id: 2, title: "Atomic Habits", author: "James Clear" },
+    { id: 3, title: "1984", author: "George Orwell" }
+  ]);
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [newTitle, setNewTitle] = useState("");
+  const [newAuthor, setNewAuthor] = useState("");
+
+  // Add Book
+  const handleAddBook = (e) => {
+    e.preventDefault();
+    if (!newTitle.trim() || !newAuthor.trim()) return;
+
+    const newBook = {
+      id: Date.now(),
+      title: newTitle,
+      author: newAuthor
+    };
+
+    setBooks([...books, newBook]);
+    setNewTitle("");
+    setNewAuthor("");
+  };
+
+  // Remove Book
+  const handleRemoveBook = (id) => {
+    setBooks(books.filter((book) => book.id !== id));
+  };
+
+  // Filtered Books
+  const filteredBooks = books.filter((book) =>
+    book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    book.author.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div style={{ fontFamily: "Arial", padding: "20px", maxWidth: "600px", margin: "auto" }}>
+      <h1>📚 Library Management</h1>
+
+      {/* Search Input */}
+      <input
+        type="text"
+        placeholder="Search by title or author..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        style={{ width: "100%", padding: "8px", marginBottom: "20px" }}
+      />
+
+      {/* Add Book Form */}
+      <form onSubmit={handleAddBook} style={{ marginBottom: "20px" }}>
+        <input
+          type="text"
+          placeholder="Book Title"
+          value={newTitle}
+          onChange={(e) => setNewTitle(e.target.value)}
+          style={{ padding: "8px", marginRight: "10px", width: "40%" }}
+        />
+        <input
+          type="text"
+          placeholder="Author Name"
+          value={newAuthor}
+          onChange={(e) => setNewAuthor(e.target.value)}
+          style={{ padding: "8px", marginRight: "10px", width: "40%" }}
+        />
+        <button type="submit" style={{ padding: "8px 16px" }}>Add</button>
+      </form>
+
+      {/* Book List */}
+      <ul style={{ listStyle: "none", padding: 0 }}>
+        {filteredBooks.length > 0 ? (
+          filteredBooks.map((book) => (
+            <li key={book.id} style={{
+              border: "1px solid #ccc",
+              borderRadius: "8px",
+              padding: "10px",
+              marginBottom: "10px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }}>
+              <div>
+                <strong>{book.title}</strong> <br />
+                <small>by {book.author}</small>
+              </div>
+              <button
+                onClick={() => handleRemoveBook(book.id)}
+                style={{
+                  backgroundColor: "#e74c3c",
+                  color: "white",
+                  border: "none",
+                  padding: "6px 12px",
+                  borderRadius: "5px",
+                  cursor: "pointer"
+                }}
+              >
+                Remove
+              </button>
+            </li>
+          ))
+        ) : (
+          <p>No books found.</p>
+        )}
+      </ul>
+    </div>
+  );
+}
+
+export default LibraryApp;
